@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LibraMS — Smart Library Management System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Glass Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <div class="nav-left">
+        <a href="#dashboard" class="brand" data-nav="dashboard">
+          <div class="brand-icon-wrap">
+            <div class="brand-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                <path d="M8 7h8"/><path d="M8 11h6"/>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="brand-title">LibraMS<span class="accent-dot">.</span></div>
+            <div class="brand-sub">Library Management</div>
+          </div>
+        </a>
+
+        <div class="status-pill" id="modeBadge" title="Backend connection status">
+          <span class="pulse-dot"></span>
+          <span id="modeText">Connecting...</span>
+        </div>
+      </div>
+
+      <nav class="nav-links" id="navLinks">
+        <button class="nav-btn active" data-tab="dashboard">Dashboard</button>
+        <button class="nav-btn" data-tab="catalog">Catalog</button>
+        <button class="nav-btn" data-tab="circulation">Issue &amp; Return</button>
+        <button class="nav-btn" data-tab="members">Members</button>
+        <button class="nav-btn" data-tab="info">Viva Info</button>
+      </nav>
+
+      <div class="nav-right">
+        <button class="icon-btn" id="refreshBtn" title="Refresh data">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+            <path d="M21 3v5h-5"/>
+          </svg>
+        </button>
+
+        <div class="role-switcher">
+          <button class="role-btn" id="roleDropdownBtn">
+            <span class="avatar" id="currentAvatar">LS</span>
+            <span class="role-meta">
+              <span class="role-name" id="currentUserName">Lakshya</span>
+              <span class="role-tag" id="currentUserRole">Librarian</span>
+            </span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </button>
+          <div class="role-menu hidden" id="roleMenu">
+            <div class="role-menu-header">Viva Mode: Switch User</div>
+            <div id="roleList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Main Content -->
+  <main class="container main-content">
+    <!-- DASHBOARD TAB -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <div class="hero-banner">
+        <div class="hero-glow"></div>
+        <div>
+          <div class="hero-title-row">
+            <h1 id="welcomeHeading">Welcome back, Lakshya</h1>
+            <span class="badge badge-indigo" id="welcomeRoleBadge">Head Librarian</span>
+          </div>
+          <p class="hero-sub">
+            Central Campus Library · Fine Rate: <strong>₹10 / overdue day</strong> · Real-time stock &amp; circulation engine
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-emerald" id="quickIssueBtn">+ Issue Book</button>
+          <button class="btn btn-secondary" id="quickAddBookBtn">+ Add Book</button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <!-- Analytics + Alerts Grid -->
+      <div class="two-col-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Inventory by Category</h2>
+              <p class="muted">Available vs. Issued copies across library racks</p>
+            </div>
+            <div class="legend">
+              <span><i class="dot dot-emerald"></i>Available</span>
+              <span><i class="dot dot-indigo"></i>Issued</span>
+            </div>
+          </div>
+          <div id="categoryChart" class="chart-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Overdue Alerts &amp; Fines</h2>
+              <p class="muted">Loans past due date requiring return &amp; settlement</p>
+            </div>
+            <button class="link-btn" data-jump="circulation">View all →</button>
+          </div>
+          <div id="overdueList" class="stack-list"></div>
+        </div>
+      </div>
+
+      <!-- Recent Circulation -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Recent Circulation Activity</h2>
+            <p class="muted">Latest book issues and returns across campus</p>
+          </div>
+          <button class="link-btn" data-jump="circulation">Open Desk →</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Book</th>
+                <th>Member</th>
+                <th>Issue Date</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Fine</th>
+                <th class="text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="recentLoansBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATALOG TAB -->
+    <section id="tab-catalog" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h1>Book Catalog</h1>
+          <p class="muted">Search by title, author, ISBN or filter by category &amp; stock availability</p>
+        </div>
+        <button class="btn btn-emerald" id="catalogAddBookBtn">+ Add New Book</button>
+      </div>
+
+      <div class="toolbar card">
+        <input type="text" id="bookSearchInput" class="input search-input" placeholder="Search title, author, ISBN, rack..." />
+        <select id="categoryFilter" class="input select-sm">
+          <option value="all">All Categories</option>
+        </select>
+        <select id="stockFilter" class="input select-sm">
+          <option value="all">All Stock</option>
+          <option value="available">Available Only</option>
+          <option value="out">Out of Stock</option>
+        </select>
+      </div>
+
+      <div class="books-grid" id="booksGrid"></div>
+    </section>
+
+    <!-- CIRCULATION TAB -->
+    <section id="tab-circulation" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h1>Circulation Desk</h1>
+          <p class="muted">Issue books with automatic quota validation &amp; return with live fine calculation</p>
+        </div>
+      </div>
+
+      <div class="circulation-layout">
+        <!-- Issue Form -->
+        <div class="card issue-card">
+          <h2>Issue a Book</h2>
+          <p class="muted mb-16">Enforces stock availability, member borrow limit, and duplicate-loan prevention.</p>
+          <form id="issueForm" class="form-stack">
+            <div class="form-group">
+              <label for="issueMemberSelect">Select Member</label>
+              <select id="issueMemberSelect" class="input" required></select>
+              <small id="memberQuotaHint" class="field-hint"></small>
+            </div>
+            <div class="form-group">
+              <label for="issueBookSelect">Select Available Book</label>
+              <select id="issueBookSelect" class="input" required></select>
+            </div>
+            <div class="form-group">
+              <label for="issueDaysSelect">Loan Duration</label>
+              <select id="issueDaysSelect" class="input">
+                <option value="7">7 Days (Short Loan)</option>
+                <option value="14" selected>14 Days (Standard)</option>
+                <option value="30">30 Days (Extended)</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-indigo full-width">Confirm Issue</button>
+          </form>
+        </div>
+
+        <!-- Loans Table -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Loan &amp; Fine Ledger</h2>
+            <div class="pill-tabs" id="loanFilterTabs">
+              <button class="pill active" data-loan-filter="all">All</button>
+              <button class="pill" data-loan-filter="issued">Active</button>
+              <button class="pill" data-loan-filter="overdue">Overdue</button>
+              <button class="pill" data-loan-filter="returned">Returned</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Book</th>
+                  <th>Borrower</th>
+                  <th>Issued / Due</th>
+                  <th>Status</th>
+                  <th>Fine (₹10/d)</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="loansTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEMBERS TAB -->
+    <section id="tab-members" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h1>Library Members</h1>
+          <p class="muted">Students, faculty, and librarians with borrow limits and fine balances</p>
+        </div>
+        <button class="btn btn-emerald" id="openAddMemberBtn">+ Register Member</button>
+      </div>
+
+      <div class="members-grid" id="membersGrid"></div>
+    </section>
+
+    <!-- VIVA INFO TAB -->
+    <section id="tab-info" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h1>Project Architecture &amp; Viva Reference</h1>
+          <p class="muted">Minor Project documentation, business logic rules, and demo controls</p>
+        </div>
+        <button class="btn btn-danger" id="resetDemoBtn">Reset Demo Database</button>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="card">
+          <h2>Core Logical Rules Implemented</h2>
+          <ul class="logic-list">
+            <li><strong>Inventory Integrity:</strong> Issuing a book atomically decrements <code>available_copies</code>; returning restores it (capped at <code>total_copies</code>).</li>
+            <li><strong>Borrow Quota Enforcement:</strong> Students can borrow up to <strong>3 books</strong>, Faculty up to <strong>5 books</strong>. Exceeding the limit is blocked.</li>
+            <li><strong>Duplicate Copy Guard:</strong> A member cannot borrow two active copies of the same ISBN simultaneously.</li>
+            <li><strong>Automated Fine Engine:</strong> Overdue fines calculate dynamically at <strong>₹10 per day</strong> past <code>due_date</code>.</li>
+            <li><strong>Safe Deletion Guard:</strong> Books with currently issued copies cannot be deleted from the catalog.</li>
+            <li><strong>Dual Persistence:</strong> Uses Python + SQLite REST API when served, with seamless <code>localStorage</code> fallback offline.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>System Stack &amp; Schema</h2>
+          <div class="stack-badges">
+            <span class="badge badge-indigo">HTML5 + CSS3 Obsidian UI</span>
+            <span class="badge badge-emerald">Vanilla JS SPA</span>
+            <span class="badge badge-purple">Python 3.12 REST API</span>
+            <span class="badge badge-amber">SQLite 3NF Database</span>
+          </div>
+          <pre class="schema-preview">books (id, isbn, title, author, category, rack_location, total_copies, available_copies)
+members (id, member_code, name, email, role, department, max_books, status)
+loans (id, book_id → books, member_id → members, issue_date, due_date, return_date, fine_amount, status)</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ADD / EDIT BOOK MODAL -->
+  <div class="modal-backdrop hidden" id="bookModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="bookModalTitle">Add New Book</h2>
+        <button class="close-btn" data-close="bookModal">✕</button>
+      </div>
+      <form id="bookForm" class="form-stack">
+        <input type="hidden" id="bookIdInput" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="bookIsbnInput">ISBN</label>
+            <input type="text" id="bookIsbnInput" class="input" placeholder="978-0132350884" required />
+          </div>
+          <div class="form-group">
+            <label for="bookYearInput">Year</label>
+            <input type="number" id="bookYearInput" class="input" value="2024" min="1800" max="2030" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="bookTitleInput">Book Title</label>
+          <input type="text" id="bookTitleInput" class="input" placeholder="e.g. Operating System Concepts" required />
+        </div>
+        <div class="form-group">
+          <label for="bookAuthorInput">Author</label>
+          <input type="text" id="bookAuthorInput" class="input" placeholder="e.g. Abraham Silberschatz" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="bookCategoryInput">Category</label>
+            <select id="bookCategoryInput" class="input">
+              <option value="Computer Science">Computer Science</option>
+              <option value="Mathematics">Mathematics</option>
+              <option value="Literature">Literature</option>
+              <option value="Science">Science</option>
+              <option value="Business">Business</option>
+              <option value="History">History</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="bookRackInput">Rack Location</label>
+            <input type="text" id="bookRackInput" class="input" placeholder="Rack CS-06" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="bookCopiesInput">Total Copies</label>
+          <input type="number" id="bookCopiesInput" class="input" value="3" min="1" max="100" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="bookModal">Cancel</button>
+          <button type="submit" class="btn btn-emerald" id="bookSubmitBtn">Save Book</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD MEMBER MODAL -->
+  <div class="modal-backdrop hidden" id="memberModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Register Library Member</h2>
+        <button class="close-btn" data-close="memberModal">✕</button>
+      </div>
+      <form id="memberForm" class="form-stack">
+        <div class="form-group">
+          <label for="memberNameInput">Full Name</label>
+          <input type="text" id="memberNameInput" class="input" placeholder="e.g. Ananya Singh" required />
+        </div>
+        <div class="form-group">
+          <label for="memberEmailInput">Campus Email</label>
+          <input type="email" id="memberEmailInput" class="input" placeholder="ananya.singh@campus.edu" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="memberRoleInput">Role</label>
+            <select id="memberRoleInput" class="input">
+              <option value="student">Student (Max 3 books)</option>
+              <option value="faculty">Faculty (Max 5 books)</option>
+              <option value="librarian">Librarian (Max 10 books)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="memberDeptInput">Department</label>
+            <input type="text" id="memberDeptInput" class="input" placeholder="BCA 5th Sem" required />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="memberModal">Cancel</button>
+          <button type="submit" class="btn btn-emerald">Register Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><strong>LibraMS</strong> · Minor Project · Library Management System</span>
+      <span class="muted">Offline-Safe SQLite + Dual Storage Engine</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
