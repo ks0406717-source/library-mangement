@@ -57,7 +57,7 @@ def seed_db(conn):
     )
 
     members = [
-        ("LIB-ADM-01", "Lakshya Shukla", "lakshya.admin@campus.edu", "librarian", "Central Library", 10, "active"),
+        ("LIB-ADM-01", "Ketan singh", "Ketan.admin@campus.edu", "librarian", "Central Library", 10, "active"),
         ("LIB-STU-101", "Aarav Sharma", "aarav.sharma@campus.edu", "student", "BCA 5th Sem", 3, "active"),
         ("LIB-STU-102", "Priya Verma", "priya.verma@campus.edu", "student", "BCA 5th Sem", 3, "active"),
         ("LIB-FAC-201", "Dr. Nihal Kumar", "nihal.kumar@campus.edu", "faculty", "School of IT", 5, "active"),
