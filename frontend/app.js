@@ -1,5 +1,5 @@
 (() => {
-  const STORAGE_KEY = 'librams_offline_v1';
+  const STORAGE_KEY = 'librams_offline_v2';
   const FINE_PER_DAY = 10;
 
   let appState = null;
@@ -52,16 +52,16 @@
         { id: 6, isbn: '978-0062316097', title: 'Sapiens: A Brief History', author: 'Yuval Noah Harari', category: 'History', rack_location: 'Rack HS-01', total_copies: 4, available_copies: 4, published_year: 2015 },
       ],
       members: [
-        { id: 1, member_code: 'LIB-ADM-01', name: 'Lakshya Shukla', email: 'lakshya.admin@campus.edu', role: 'librarian', department: 'Central Library', max_books: 10, status: 'active' },
+        { id: 1, member_code: 'LIB-ADM-01', name: 'Ketan', email: 'ketan.admin@campus.edu', role: 'librarian', department: 'Central Library', max_books: 10, status: 'active' },
         { id: 2, member_code: 'LIB-STU-101', name: 'Aarav Sharma', email: 'aarav.sharma@campus.edu', role: 'student', department: 'BCA 5th Sem', max_books: 3, status: 'active' },
         { id: 3, member_code: 'LIB-STU-102', name: 'Priya Verma', email: 'priya.verma@campus.edu', role: 'student', department: 'BCA 5th Sem', max_books: 3, status: 'active' },
         { id: 4, member_code: 'LIB-FAC-201', name: 'Dr. Nihal Kumar', email: 'nihal.kumar@campus.edu', role: 'faculty', department: 'School of IT', max_books: 5, status: 'active' },
       ],
       loans: [
-        { id: 1, book_id: 1, member_id: 2, issue_date: isoOffset(-4), due_date: isoOffset(10), return_date: null, fine_amount: 0, fine_paid: false, status: 'issued', issued_by: 'Lakshya Shukla' },
-        { id: 2, book_id: 2, member_id: 2, issue_date: isoOffset(-19), due_date: isoOffset(-5), return_date: null, fine_amount: 0, fine_paid: false, status: 'issued', issued_by: 'Lakshya Shukla' },
-        { id: 3, book_id: 4, member_id: 3, issue_date: isoOffset(-17), due_date: isoOffset(-3), return_date: null, fine_amount: 0, fine_paid: false, status: 'issued', issued_by: 'Lakshya Shukla' },
-        { id: 4, book_id: 2, member_id: 4, issue_date: isoOffset(-2), due_date: isoOffset(28), return_date: null, fine_amount: 0, fine_paid: false, status: 'issued', issued_by: 'Lakshya Shukla' },
+        { id: 1, book_id: 1, member_id: 2, issue_date: isoOffset(-4), due_date: isoOffset(10), return_date: null, fine_amount: 0, fine_paid: false, status: 'issued', issued_by: 'Ketan' },
+        { id: 2, book_id: 2, member_id: 2, issue_date: isoOffset(-19), due_date: isoOffset(-5), return_date: null, fine_amount: 0, fine_paid: false, status: 'issued', issued_by: 'Ketan' },
+        { id: 3, book_id: 4, member_id: 3, issue_date: isoOffset(-17), due_date: isoOffset(-3), return_date: null, fine_amount: 0, fine_paid: false, status: 'issued', issued_by: 'Ketan' },
+        { id: 4, book_id: 2, member_id: 4, issue_date: isoOffset(-2), due_date: isoOffset(28), return_date: null, fine_amount: 0, fine_paid: false, status: 'issued', issued_by: 'Ketan' },
       ],
     };
   }
